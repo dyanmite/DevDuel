@@ -1,0 +1,5 @@
+{
+  "regions": ["sin1"],
+  "buildCommand": "npm run migrate && npm run build",
+  "crons": [{ "path": "/api/cron", "schedule": "30 2 * * *" }]
+}
