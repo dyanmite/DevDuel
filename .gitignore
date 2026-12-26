@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.pgdata*/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.claude/
+_Problem Statement.pdf
