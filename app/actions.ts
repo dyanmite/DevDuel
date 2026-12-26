@@ -42,13 +42,22 @@ async function photo(fd: FormData, me: Me, clubId: string) {
 export async function signOut() { await endSession(); redirect('/') }
 export async function startDemo(): Promise<Result> {
   let made
-  try { made = await createDemo(await ipHash()) } catch (e) { if (e instanceof Rule) return { error: e.message }; throw e }
-  await startSession(made.asha)
+  try {
+    made = await createDemo(await ipHash())
+    await startSession(made.asha)
+  } catch (e) {
+    if (e instanceof Rule) return { error: e.message }
+    console.error(e)
+    return { error: 'The practice club could not start. Wait a few seconds and try again.' }
+  }
   redirect(`/demo/${made.code}`)
 }
 export async function becomeDemoPerson(_: Result, fd: FormData): Promise<Result> {
   const person = (await demoPeople(s(fd, 'code'))).find((p) => p.id === s(fd, 'user'))
   if (!person) return { error: 'This practice club has ended. Start a new one from the front page.' }
+  // Switching person on one phone takes a moment, so keep the code that is being carried across alive.
+  const carried = /^\/h\/([0-9A-Z]{6})$/.exec(s(fd, 'next'))?.[1]
+  if (carried) await q("update handovers h set expires_at = now() + interval '60 seconds' from items i where i.id = h.item_id and i.club_id = $1 and h.code = $2 and h.status = 'offered'", [person.club_id, carried])
   await startSession(person.id)
   redirect(safePath(s(fd, 'next')) === '/' ? `/c/${person.club_id}` : safePath(s(fd, 'next')))
 }

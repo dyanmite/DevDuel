@@ -2,12 +2,18 @@ import pg from 'pg'
 
 // One pool per server process; survives hot reload in development.
 const g = globalThis as { __pool?: pg.Pool }
-export const pool = () =>
-  (g.__pool ??= new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: Number(process.env.DB_POOL ?? 5),
-    connectionTimeoutMillis: 10_000,
-  }))
+export const pool = () => {
+  if (!g.__pool) {
+    g.__pool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: Number(process.env.DB_POOL ?? 5),
+      connectionTimeoutMillis: 10_000,
+    })
+    // Without this, a dropped idle connection would take the whole server down.
+    g.__pool.on('error', (e) => console.error('idle database connection lost', e.message))
+  }
+  return g.__pool
+}
 
 export type Tx = pg.PoolClient
 

@@ -47,7 +47,7 @@ export default async function Handover({ params }: { params: Promise<{ id: strin
           <h1>{h.to_store ? 'Ask a manager to scan this' : 'Ask them to scan this'}</h1>
           <div className="qr" role="img" aria-label={`Handover code ${h.code}`} dangerouslySetInnerHTML={{ __html: await QRCode.toString(`${await origin()}/h/${h.code}`, { type: 'svg', margin: 2 }) }} />
           <p className="typed">or they type <b>{h.code.slice(0, 3)} {h.code.slice(3)}</b></p>
-          {h.is_demo && <p className="note">No second phone? Remember the code, then <Link href={`/demo/${h.invite_code}?next=${encodeURIComponent(`/h/${h.code}`)}`}>switch to the other person with it</Link>.</p>}
+          {h.is_demo && <p className="note">No second phone? <Link href={`/demo/${h.invite_code}?next=${encodeURIComponent(`/h/${h.code}`)}`}>Switch to the other person and scan it</Link>.</p>}
         </> : <>
           <h1>{h.receiver} is checking the {h.item}</h1>
           <p>Not the person in front of you? Cancel now.</p>
