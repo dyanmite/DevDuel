@@ -31,8 +31,10 @@ npm test            # starts its own databases
 ## Deploy
 
 1. Create a Postgres database (we use Neon) and import this repository into Vercel.
-2. Set `DATABASE_URL`. The build creates the tables the first time.
+2. Set `DATABASE_URL`. The build creates the tables the first time and applies later changes.
 3. Optional: `CRON_SECRET`, the VAPID keys for phone alerts, and the Google values for college sign-in. See [.env.example](.env.example).
+
+4. Optional: for hourly reminders, add `CRON_SECRET` as a GitHub Actions secret too, and put your address in `.github/workflows/reminders.yml`. Without it, reminders run daily.
 
 Without the Google values, only practice clubs work.
 
@@ -41,6 +43,7 @@ Without the Google values, only practice clubs work.
 | Path | What it holds |
 |---|---|
 | `db/schema.sql` | Tables, and the rules the database enforces by itself |
+| `db/changes.sql` | Columns added since, safe to run on every deploy |
 | `lib/custody.ts` | Handover, unsigned claims, disputes, overrides |
 | `lib/bookings.ts` | Bookings and their limits |
 | `lib/sweep.ts` | Reminders, no-shows, escalation |
