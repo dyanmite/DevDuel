@@ -9,7 +9,7 @@ import { Shell, Tape } from './ui/parts'
 const PROBLEMS: Record<string, string> = {
   domain: 'Use your college Google account. Personal accounts are not accepted.',
   signin: 'Sign-in did not finish. Please try again.',
-  setup: 'College sign-in is not switched on for this copy of Baton.',
+  setup: 'Google sign-in is not switched on for this copy of Baton.',
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         {next && !problem && <p className="note">Sign in to open that page.</p>}
         <StartDemo />
         <p className="hint">Opens a private practice club with five people you can switch between. No sign-up.</p>
-        {googleReady() && <a className="btn quiet" href={`/auth/google?next=${encodeURIComponent(safePath(next))}`}>Sign in with your college Google account</a>}
+        {googleReady() && <a className="btn quiet" href={`/auth/google?next=${encodeURIComponent(safePath(next))}`}>Sign in with Google</a>}
       </section>
     </Shell>
   )

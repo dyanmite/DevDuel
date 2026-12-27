@@ -100,7 +100,7 @@ The main choice is keeping **bookings** and **custody** apart. A booking is a ri
 | Booker does not come | Released after 30 minutes, but only if the item really was in the store |
 | Late return | Reminder, then the manager; the next booker is warned |
 | Hoarding | 3 bookings at a time, 3 days each, none while overdue |
-| Fake accounts | College Google accounts and an invite link |
+| Fake accounts | Google sign-in and a private invite link. A college can also limit sign-in to its own email addresses |
 | Manager override | Always possible, needs a reason, shown as "not signed", and everyone affected is told |
 | Manager in a dispute | Another manager must decide |
 | Last manager leaves | Not allowed. Nor can anyone leave while holding gear |

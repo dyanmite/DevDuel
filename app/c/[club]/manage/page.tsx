@@ -38,7 +38,7 @@ export default async function Manage({ params }: { params: Promise<{ club: strin
         </ActionForm>
         <Link href={`/c/${id}/stickers`}>Print stickers for your gear</Link></section>
       <section id="people"><h2>People</h2>
-        <p>Share this link in your club&apos;s WhatsApp group. Only people with a college account can use it.</p>
+        <p>Share this link in your club&apos;s WhatsApp group. Anyone with the link can join after signing in with Google, so share it only there.</p>
         <div className="row"><Copy value={invite} label="Copy invite link" /><a className="btn quiet" href={`https://wa.me/?text=${encodeURIComponent(`Join ${club.name} on Baton to borrow gear: ${invite}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
           {!club.is_demo && <ActionForm action={act.newInvite} submit="Make a new link" tone="quiet" confirm="The current link will stop working. Continue?" hidden={{ club: id }} />}</div>
         <ul className="list">{people.map((p) => (

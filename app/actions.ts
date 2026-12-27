@@ -108,11 +108,11 @@ export const excuse = async (_: Result, fd: FormData) => run((me) => excuseNoSho
 
 // Clubs
 export const createClub = async (_: Result, fd: FormData) => run(async (me) => {
-  if (!me.email) throw new Rule('Practice people cannot start real clubs. Sign in with your college account.')
+  if (!me.email) throw new Rule('Practice people cannot start real clubs. Sign in with Google.')
   return `/c/${await clubs.createClub(me.id, s(fd, 'name'))}/manage`
 })
 export const joinClub = async (_: Result, fd: FormData) => run(async (me) => {
-  if (!me.email) throw new Rule('Practice people cannot join real clubs. Sign in with your college account.')
+  if (!me.email) throw new Rule('Practice people cannot join real clubs. Sign in with Google.')
   return `/c/${await clubs.joinClub(me.id, s(fd, 'invite'))}`
 })
 export const addItem = async (_: Result, fd: FormData) => run(async (me) => { await clubs.addItem(me.id, s(fd, 'club'), s(fd, 'name'), s(fd, 'parts')) }, 'Added to the store.')
