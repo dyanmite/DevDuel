@@ -1,4 +1,4 @@
-// Creates the schema if the database is empty. Usage: DATABASE_URL=... npm run migrate
+// Creates the schema if the database is empty, then applies later changes. Usage: DATABASE_URL=... npm run migrate
 import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
@@ -7,10 +7,11 @@ export async function migrate(url: string) {
   await db.connect()
   try {
     const { rows } = await db.query("select to_regclass('public.clubs') as t")
-    if (rows[0].t) return 'schema already there'
-    const sql = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8')
-    await db.query(`begin; ${sql}; commit;`)
-    return 'schema created'
+    const sql = (name: string) => readFileSync(new URL(`../db/${name}.sql`, import.meta.url), 'utf8')
+    if (!rows[0].t) await db.query(`begin; ${sql('schema')}; commit;`)
+    for (const change of sql('changes').split(/;$/m).filter((s) => s.trim()))
+      await db.query(`begin; set local lock_timeout = '3s'; ${change}; commit;`)
+    return rows[0].t ? 'schema up to date' : 'schema created'
   } finally {
     await db.end()
   }

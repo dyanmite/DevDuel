@@ -69,6 +69,6 @@ export const sweep = (clubId: string) => tx(async (c: Tx) => {
 export async function sweepAll() {
   // shortcut: one club after another, fine for hundreds; queue the clubs if this nears the function time limit
   for (const { id } of await q('select id from clubs where not is_demo')) await sweep(id)
-  await q("delete from photos p where created_at < now() - interval '180 days' and not exists (select from issues i where i.photo_id = p.id and i.status = 'open')")
+  await q("delete from photos p where created_at < now() - interval '180 days' and not exists (select from issues i where i.photo_id = p.id and i.status = 'open') and not exists (select from issues i join handovers h on h.custody_id = i.custody_id and h.status = 'accepted' where h.before_photo = p.id and i.status = 'open')")
   await q('delete from sessions where expires_at < now()')
 }

@@ -89,8 +89,11 @@ export const offer = (userId: string, itemId: string, toStore: boolean) => tx(as
   if (open?.status === 'claimed' && open.live && open.created_by !== userId) throw new Rule('Another manager is handing this out right now.')
   if (open) await c.query("update handovers set status = 'cancelled', decided_at = now() where id = $1", [open.id])
   const row = await one(c,
-    `insert into handovers (item_id, custody_id, created_by, to_store, code, expires_at)
-     values ($1,$2,$3,$4,$5, clock_timestamp() + make_interval(secs => $6)) returning id`,
+    `insert into handovers (item_id, custody_id, created_by, to_store, code, expires_at, before_photo)
+     values ($1,$2,$3,$4,$5, clock_timestamp() + make_interval(secs => $6),
+       -- Only the photo from the handover that began this turn. An older one could blame the wrong person.
+       (select h.photo_id from handovers h join custody p on p.id = h.custody_id join custody cur on cur.id = $2
+        where p.item_id = $1 and p.ended_at = cur.started_at and h.status = 'accepted' order by h.decided_at desc limit 1)) returning id`,
     [itemId, turn.id, userId, toStore, newCode(6), CODE_SECONDS])
   return row!.id as string
 })
@@ -282,6 +285,15 @@ export const ruleOnClaim = (userId: string, id: string, uphold: boolean, why: st
   const holder = await nameOf(c, uphold ? claim.to_user : claim.from_user)
   for (const person of [claim.from_user, claim.to_user])
     await notify(c, { to: person, club: item.club_id, item: item.id, link: linkTo(item), body: `A manager decided that ${holder} has the ${item.name}. Reason: ${reason}` })
+})
+
+/** The holder's answer to a gear check. Does nothing if nobody asked, or on a second tap. */
+export const stillHave = (userId: string, itemId: string) => tx(async (c) => {
+  const { item, turn } = await lockItem(c, userId, itemId)
+  if (turn.holder_id !== userId) throw new Rule('The record says someone else has this now.')
+  if (await openHolderClaim(c, itemId)) throw new Rule('You reported that you already gave this away. Withdraw that report first.')
+  const said = await c.query('update custody t set seen_at = clock_timestamp() from clubs c where t.id = $1 and c.id = $2 and c.check_at > greatest(t.started_at, t.seen_at)', [turn.id, item.club_id])
+  if (said.rowCount) await logEvent(c, { club: item.club_id, item: item.id, actor: userId, kind: 'still_have' })
 })
 
 /** Manager override. Always possible, never silent. */

@@ -61,6 +61,21 @@ export const removeMember = (userId: string, clubId: string, target: string) => 
   await logEvent(c, { club: clubId, actor: userId, subject: target, kind: 'removed' })
 })
 
+/** Asks every holder to confirm. Catches gear that was passed on without a scan. */
+export const startCheck = (userId: string, clubId: string) => tx(async (c) => {
+  await asManager(c, userId, clubId)
+  const started = await c.query("update clubs set check_at = clock_timestamp() where id = $1 and (check_at is null or check_at < now() - interval '1 day')", [clubId])
+  if (!started.rowCount) throw new Rule('You already asked everyone in the last day.')
+  const holders = await c.query(
+    `select t.holder_id, string_agg(i.name, ', ' order by i.name) as names from custody t join items i on i.id = t.item_id
+     where i.club_id = $1 and i.status = 'active' and t.ended_at is null and t.holder_id is not null
+       and not exists (select from claims k where k.custody_id = t.id and k.status in ('open','denied') and k.filed_by = k.from_user)
+     group by t.holder_id`, [clubId])
+  if (!holders.rowCount) throw new Rule('Nobody has any gear to check right now.')
+  await logEvent(c, { club: clubId, actor: userId, kind: 'check_started' })
+  for (const h of holders.rows) await notify(c, { to: h.holder_id, club: clubId, link: `/c/${clubId}`, body: `Gear check. Do you still have: ${h.names}?` })
+})
+
 export const newInvite = (userId: string, clubId: string) => tx(async (c) => {
   await asManager(c, userId, clubId)
   await c.query('update clubs set invite_code = $2 where id = $1', [clubId, newCode(10)])
