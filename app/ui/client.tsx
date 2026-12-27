@@ -100,7 +100,7 @@ export function PhotoField({ label }: { label: string }) {
 }
 
 /** Condition and parts. The note becomes required only when something is wrong. */
-export function Inspect({ parts, known }: { parts: string[]; known: string[] }) {
+export function Inspect({ parts, known, before }: { parts: string[]; known: string[]; before: boolean }) {
   const [bad, setBad] = useState(false)
   return (
     <>
@@ -117,7 +117,7 @@ export function Inspect({ parts, known }: { parts: string[]; known: string[] }) 
         <label className="tick"><input type="radio" name="condition" value="damaged" onChange={() => setBad(true)} /><span>Something is damaged</span></label>
       </fieldset>
       {bad && <label className="field">What is damaged?<textarea name="note" required maxLength={300} rows={2} /></label>}
-      <PhotoField label="Photo (optional)" />
+      <PhotoField label={before ? 'Photo from the same angle (optional)' : 'Photo (optional). The next person compares against it'} />
     </>
   )
 }
@@ -129,9 +129,27 @@ export function MarkRead() {
 
 export function PushButton({ publicKey }: { publicKey: string }) {
   const [msg, setMsg] = useState('')
-  const [can, setCan] = useState(false)
-  useEffect(() => { setCan(!!publicKey && 'serviceWorker' in navigator && 'PushManager' in window && Notification.permission !== 'denied') }, [publicKey])
-  if (!can) return null
+  const [show, setShow] = useState<'' | 'button' | 'blocked' | 'steps'>('')
+  useEffect(() => {
+    if (!publicKey) return
+    if ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) return setShow(Notification.permission === 'denied' ? 'blocked' : 'button')
+    // An iPad says it is a Mac, but no Mac has a touch screen.
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    if (apple && !matchMedia('(display-mode: standalone)').matches) setShow('steps')
+  }, [publicKey])
+  if (!show) return null
+  if (show === 'blocked') return <p className="panel">Alerts are blocked for Baton in your phone or browser settings. Your inbox still has everything.</p>
+  if (show === 'steps') return (
+    <div className="panel">
+      <p>To get alerts on an iPhone or iPad, add Baton to your Home Screen first. This needs iOS 16.4 or later.</p>
+      <ol>
+        <li>Tap Share. It may be inside the browser&apos;s menu.</li>
+        <li>Choose Add to Home Screen.</li>
+        <li>Open Baton from the new icon, and sign in if it asks.</li>
+        <li>Come back to the inbox there and turn on alerts.</li>
+      </ol>
+    </div>
+  )
   return (
     <div className="panel">
       <p>Get told on this phone when someone needs you, even with Baton closed.</p>

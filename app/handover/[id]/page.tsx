@@ -66,7 +66,7 @@ export default async function Handover({ params }: { params: Promise<{ id: strin
       {due && <p className={due < new Date() ? 'error' : 'note'}>{due < new Date() ? `It was already due back ${when(due)}. If you accept, returning it is on you.` : `You will need to return it by ${when(due)}.`}</p>}
       {!h.to_store && h.next_who && <p className="note">{h.next_who} has booked it from {when(h.next_from)}.</p>}
       {h.known_damage.length > 0 && <p className="note">Already reported, not on you: {h.known_damage.join('; ')}</p>}
-      <ActionForm action={act.accept} submit={h.to_store ? 'Accept for the store' : 'Accept, it is on me'} tone="big go" hidden={{ id: h.id }}><Inspect parts={h.parts} known={h.known_missing} /></ActionForm>
+      <ActionForm action={act.accept} submit={h.to_store ? 'Accept for the store' : 'Accept, it is on me'} tone="big go" hidden={{ id: h.id }}>{h.before_photo && <figure className="before"><img src={`/api/photo/${h.before_photo}`} alt={`The ${h.item} when ${h.holder_id ? h.giver : 'the store'} received it`} /><figcaption>How it looked when {h.holder_id ? h.giver : 'the store'} received it. Compare it with what is in front of you.</figcaption></figure>}<Inspect before={!!h.before_photo} parts={h.parts} known={h.known_missing} /></ActionForm>
       <details><summary>Do not accept</summary><ActionForm action={act.refuse} submit="Do not accept" tone="danger" hidden={{ id: h.id }}><label className="field">Why not?<input name="reason" required maxLength={300} /></label></ActionForm></details>
       {live}
     </Shell>

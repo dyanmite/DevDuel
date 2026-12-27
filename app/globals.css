@@ -53,6 +53,9 @@ main .row > *, main li > *, main .itemhead > * { margin-top: 0; }
 .error { color: var(--bad); font-weight: 600; }
 .ok { color: var(--go); font-weight: 600; }
 .hint, .state, .list span, time { color: var(--soft); font-size: .92rem; }
+.before { margin: 0; }
+.before img { display: block; max-width: 100%; max-height: 20rem; border-radius: .4rem; }
+.before figcaption { color: var(--soft); }
 .note { background: #fff6cf; padding: .7rem .9rem; border-radius: .4rem; }
 .state.bad { color: var(--bad); font-weight: 600; }
 .state.free { color: var(--go); font-weight: 600; }

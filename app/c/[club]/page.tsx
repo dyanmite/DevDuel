@@ -3,7 +3,7 @@ import { requireUser } from '@/lib/auth.ts'
 import { when } from '@/lib/log.ts'
 import { clubFor, gear, myBookings, type Row } from '@/lib/queries.ts'
 import { sweep } from '@/lib/sweep.ts'
-import { scan } from '../../actions'
+import { scan, stillHave } from '../../actions'
 import { ActionForm } from '../../ui/client'
 import { Lost, Shell, Tape } from '../../ui/parts'
 
@@ -37,10 +37,18 @@ export default async function ClubPage({ params, searchParams }: { params: Promi
   await sweep(id).catch((e) => console.error('sweep failed', e)) // reminders must never block the page
   const [rows, booked] = await Promise.all([gear(id), myBookings(me.id, id)])
   const mine = rows.filter((r) => r.holder_id === me.id)
+  const asked = mine.filter((r) => r.waiting)
   const rest = rows.filter((r) => r.holder_id !== me.id && `${r.name} ${r.holder ?? 'store'}`.toLowerCase().includes(find.toLowerCase()))
   return (
     <Shell club={club}>
       <h1>{club.name}</h1>
+      {asked.length > 0 && <section className="panel alert">
+        <h2>Gear check: do you still have these?</h2>
+        {asked.map((r) => <div key={r.id} className="row">
+          <ActionForm action={stillHave} submit={`Yes, I have the ${r.name}`} hidden={{ item: r.id }} />
+          <Link className="btn quiet" href={`/i/${r.sticker}`}>No, someone else does</Link>
+        </div>)}
+      </section>}
       <section>
         <h2>On you</h2>
         {mine.length ? <Gear rows={mine} /> : <p>Nothing. You are not responsible for any gear.</p>}

@@ -82,6 +82,7 @@ export const fileClaim = async (_: Result, fd: FormData) => run(async (me) => {
   await custody.fileClaim(me.id, s(fd, 'item'), { gaveTo: s(fd, 'to') || undefined, haveIt: s(fd, 'have') === 'yes', happenedAt: ist(s(fd, 'at')), note: s(fd, 'note') })
 }, 'Reported. We asked them to confirm.')
 export const answerClaim = async (_: Result, fd: FormData) => run((me) => custody.answerClaim(me.id, s(fd, 'id'), s(fd, 'answer') === 'yes'))
+export const stillHave = async (_: Result, fd: FormData) => run((me) => custody.stillHave(me.id, s(fd, 'item')))
 export const withdrawClaim = async (_: Result, fd: FormData) => run((me) => custody.withdrawClaim(me.id, s(fd, 'id')))
 export const ruleOnClaim = async (_: Result, fd: FormData) => run((me) => custody.ruleOnClaim(me.id, s(fd, 'id'), s(fd, 'answer') === 'yes', s(fd, 'reason')))
 export const managerMove = async (_: Result, fd: FormData) => run((me) => custody.managerMove(me.id, s(fd, 'item'), s(fd, 'to') === 'store' ? null : s(fd, 'to'), s(fd, 'reason')), 'Recorded. Everyone affected was told.')
@@ -117,6 +118,7 @@ export const joinClub = async (_: Result, fd: FormData) => run(async (me) => {
 export const addItem = async (_: Result, fd: FormData) => run(async (me) => { await clubs.addItem(me.id, s(fd, 'club'), s(fd, 'name'), s(fd, 'parts')) }, 'Added to the store.')
 export const setRole = async (_: Result, fd: FormData) => run((me) => clubs.setRole(me.id, s(fd, 'club'), s(fd, 'user'), s(fd, 'role') as 'member' | 'manager'))
 export const removeMember = async (_: Result, fd: FormData) => run((me) => clubs.removeMember(me.id, s(fd, 'club'), s(fd, 'user')))
+export const startCheck = async (_: Result, fd: FormData) => run((me) => clubs.startCheck(me.id, s(fd, 'club')), 'Asked everyone who has gear.')
 export const newInvite = async (_: Result, fd: FormData) => run((me) => clubs.newInvite(me.id, s(fd, 'club')), 'New link ready. The old one stopped working.')
 
 // Inbox and phone alerts
