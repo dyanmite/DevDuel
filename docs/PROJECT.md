@@ -61,7 +61,7 @@ Phone browser --> Next.js on Vercel --> PostgreSQL
                      |  server actions: read the form, call one rule
                      |  rules (lib/): one transaction each
                      '- after commit: push alerts
-Daily job ---------> the same time-based rules
+Hourly job --------> the same time-based rules
 ```
 
 **Data model.** `clubs`, `members`, `items`, `custody`, `handovers`, `claims`, `bookings`, `issues`, `events`, `notices`, `photos`.
@@ -91,8 +91,11 @@ The main choice is keeping **bookings** and **custody** apart. A booking is a ri
 | Receiver walks off without accepting | The giver reports it. Reminders pause, and a manager decides after 24 hours |
 | Receiver refuses | A reason is required; the giver keeps it |
 | Handed over without scanning | Either side reports it and the other confirms. Claimed and recorded times are both kept |
+| Nobody reports it | A manager starts a gear check. Every holder is asked if they still have it, and the manager sees who has not answered |
+| Someone finds or is given an item | Scanning its sticker asks "Is this in your hands?" and the recorded holder is asked to confirm |
 | Missing part | Stays on the turn it went missing in, not on the next person |
 | Damage found later | Within an hour it counts against the previous turn, labelled as reported after accepting. The other side can reply |
+| "It was like that when I got it" | The receiver sees the photo from when the giver received it, and can take a new one. A photo from an earlier turn is never shown, because it could blame the wrong person |
 | Same slot booked twice | Refused, naming who has it |
 | Booker does not come | Released after 30 minutes, but only if the item really was in the store |
 | Late return | Reminder, then the manager; the next booker is warned |
@@ -106,13 +109,13 @@ The main choice is keeping **bookings** and **custody** apart. A booking is a ri
 
 ## 7. Honest limits
 
-- **People can skip the scan.** We cannot stop that. The record then shows the last person who accepted, and that person has a reason to fix it.
-- **It narrows down damage; it does not prove it.** So there are no automatic fines.
-- **A club with one manager** cannot settle that manager's own disputes until it adds a second.
-- **Someone with direct database access** could still change records.
-- **The scheduled job runs once a day** on the free plan. Reminders are also worked out whenever anyone opens the club page.
-- **Alerts are best effort.** On iPhones they need Baton added to the home screen.
-- **No offline mode.** With no network, nothing changes hands in the record.
+- **People can skip the scan.** We cannot stop that. The record then shows the last person who accepted, and that person has a reason to fix it. Gear checks and sticker scans help find it sooner, but an answer to a check is still someone's word.
+- **It narrows down damage; it does not prove it.** Before-and-after photos help, but they are optional and can miss things. So there are no automatic fines.
+- **A club with one manager** cannot settle that manager's own disputes until it adds a second. The manage page says so until there are two.
+- **Someone with direct database access** could still change records. Next step: link each record to the one before it with a hash, and keep the latest hash outside the database, so a change would show.
+- **Reminders can be late.** An hourly GitHub Actions job sends them in the daytime, and GitHub may delay or skip a run. A daily Vercel job is the backup, and they are also worked out whenever anyone opens the club page.
+- **Alerts are best effort.** On iPhones they need Baton added to the home screen, and the inbox shows how.
+- **No offline mode.** With no network, nothing changes hands in the record. Two phones that cannot reach the server could each name a different holder, so we do not guess. Once online, either side can report it and the other confirms.
 
 **What breaks first at 10 times the users?** We expect photo storage first, because photos sit in the database; they would move to object storage. Next, the reminder check on every club page, which would move to a queue. Handovers lock one item each, so clubs do not slow each other down. This is reasoning, not a load test.
 
