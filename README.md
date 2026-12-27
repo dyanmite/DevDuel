@@ -5,7 +5,7 @@
 Baton is a phone-first web app for the gear that college clubs and labs share: cameras, mics, projectors, dev boards. When gear changes hands, the next person scans a code, checks the item and accepts it. **Until they accept, it is still on you.**
 
 - Live app: https://dev-duel-livid.vercel.app
-- Demo video: _add link_
+- Demo video (4:37): https://youtu.be/mYdLXUrn22Y
 - Workflow, design and limits: [docs/PROJECT.md](docs/PROJECT.md)
 
 ## Try it in one minute
